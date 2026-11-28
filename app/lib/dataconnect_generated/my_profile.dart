@@ -28,6 +28,7 @@ class MyProfileUsers {
   final List<String>? preferredAreas;
   final List<EnumValue<AppLanguage>>? spokenLanguages;
   final List<EnumValue<TaskCategory>>? workCategories;
+  final List<EnumValue<MaidWorkArrangement>>? workArrangements;
   MyProfileUsers.fromJson(dynamic json):
   
   id = nativeFromJson<String>(json['id']),
@@ -45,6 +46,9 @@ class MyProfileUsers {
         .toList(),
   workCategories = json['workCategories'] == null ? null : (json['workCategories'] as List<dynamic>)
         .map((e) => taskCategoryDeserializer(e))
+        .toList(),
+  workArrangements = json['workArrangements'] == null ? null : (json['workArrangements'] as List<dynamic>)
+        .map((e) => maidWorkArrangementDeserializer(e))
         .toList();
   @override
   bool operator ==(Object other) {
@@ -65,11 +69,12 @@ class MyProfileUsers {
     profilePhoto == otherTyped.profilePhoto && 
     preferredAreas == otherTyped.preferredAreas && 
     spokenLanguages == otherTyped.spokenLanguages && 
-    workCategories == otherTyped.workCategories;
+    workCategories == otherTyped.workCategories &&
+    workArrangements == otherTyped.workArrangements;
     
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, authUid.hashCode, email.hashCode, name.hashCode, accountType.hashCode, language.hashCode, profilePhoto.hashCode, preferredAreas.hashCode, spokenLanguages.hashCode, workCategories.hashCode]);
+  int get hashCode => Object.hashAll([id.hashCode, authUid.hashCode, email.hashCode, name.hashCode, accountType.hashCode, language.hashCode, profilePhoto.hashCode, preferredAreas.hashCode, spokenLanguages.hashCode, workCategories.hashCode, workArrangements.hashCode]);
   
 
   Map<String, dynamic> toJson() {
@@ -98,6 +103,9 @@ class MyProfileUsers {
     if (workCategories != null) {
       json['workCategories'] = workCategories?.map((e) => taskCategorySerializer(e)).toList();
     }
+    if (workArrangements != null) {
+      json['workArrangements'] = workArrangements?.map((e) => maidWorkArrangementSerializer(e)).toList();
+    }
     return json;
   }
 
@@ -112,6 +120,7 @@ class MyProfileUsers {
     this.preferredAreas,
     this.spokenLanguages,
     this.workCategories,
+    this.workArrangements,
   });
 }
 

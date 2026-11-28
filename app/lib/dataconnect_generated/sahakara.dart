@@ -463,6 +463,57 @@ part 'active_task_templates.dart';
   }
   
 
+  enum MaidWorkArrangement {
+
+      full_time,
+
+      part_time,
+
+      live_in,
+
+      live_out,
+
+      day_basis,
+
+      night_duty,
+
+      hourly,
+
+  }
+
+  String maidWorkArrangementSerializer(EnumValue<MaidWorkArrangement> e) {
+    return e.stringValue;
+  }
+  EnumValue<MaidWorkArrangement> maidWorkArrangementDeserializer(dynamic data) {
+    switch (data) {
+
+      case 'full_time':
+        return const Known(MaidWorkArrangement.full_time);
+
+      case 'part_time':
+        return const Known(MaidWorkArrangement.part_time);
+
+      case 'live_in':
+        return const Known(MaidWorkArrangement.live_in);
+
+      case 'live_out':
+        return const Known(MaidWorkArrangement.live_out);
+
+      case 'day_basis':
+        return const Known(MaidWorkArrangement.day_basis);
+
+      case 'night_duty':
+        return const Known(MaidWorkArrangement.night_duty);
+
+      case 'hourly':
+        return const Known(MaidWorkArrangement.hourly);
+
+      default:
+        return Unknown(data);
+    }
+  }
+
+
   enum MemberRole {
     
       owner,

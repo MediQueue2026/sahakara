@@ -27,6 +27,7 @@ query MyProfile @auth(level: USER) {
     preferredAreas
     spokenLanguages
     workCategories
+    workArrangements
   }
 }
 
@@ -219,6 +220,7 @@ query MaidProfileByEmail($email: String!)
     preferredAreas
     spokenLanguages
     workCategories
+    workArrangements
   }
 }
 
@@ -254,6 +256,7 @@ query AvailableMaids @auth(
     preferredAreas
     spokenLanguages
     workCategories
+    workArrangements
   }
 }
 
