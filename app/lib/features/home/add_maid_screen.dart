@@ -4,7 +4,8 @@ import '../../core/app_data.dart';
 import '../../core/app_language.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
-import '../../dataconnect_generated/sahakara.dart' show TaskCategory;
+import '../../dataconnect_generated/sahakara.dart'
+    show MaidWorkArrangement, TaskCategory;
 import '../contract/contract_detail_screen.dart';
 import '../profile/profile_details.dart';
 
@@ -41,7 +42,8 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
   bool _busy = false;
   bool _emailMode = false;
   String? _error;
-  TaskCategory? _categoryFilter;
+  Set<TaskCategory> _categoryFilters = {};
+  Set<MaidWorkArrangement> _arrangementFilters = {};
   late Future<List<AvailableMaid>> _availableMaids;
   AvailableMaid? _selectedMaid;
 
@@ -241,13 +243,22 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
             final query = _maidSearchController.text.trim().toLowerCase();
             final filteredMaids = maids.where((maid) {
               final matchesName = maid.name.toLowerCase().contains(query);
-              final matchesCategory = _categoryFilter == null ||
+              final matchesCategory = _categoryFilters.isEmpty ||
                   maid.workCategories?.any(
-                        (category) =>
-                            category.stringValue == _categoryFilter!.name,
+                        (category) => _categoryFilters.any(
+                          (selected) => category.stringValue == selected.name,
+                        ),
                       ) ==
                       true;
-              return matchesName && matchesCategory;
+              final matchesArrangement = _arrangementFilters.isEmpty ||
+                  maid.workArrangements?.any(
+                        (arrangement) => _arrangementFilters.any(
+                          (selected) =>
+                              arrangement.stringValue == selected.name,
+                        ),
+                      ) ==
+                      true;
+              return matchesName && matchesCategory && matchesArrangement;
             }).toList();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -271,13 +282,14 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
                             icon: const Icon(Icons.clear),
                           ),
                         IconButton(
-                          tooltip: Strings.of('filterByCategory', lang),
+                          tooltip: Strings.of('filterMaids', lang),
                           onPressed: () => _showCategoryFilter(lang),
                           icon: Stack(
                             clipBehavior: Clip.none,
                             children: [
                               const Icon(Icons.tune),
-                              if (_categoryFilter != null)
+                              if (_categoryFilters.isNotEmpty ||
+                                  _arrangementFilters.isNotEmpty)
                                 Positioned(
                                   top: -1,
                                   right: -1,
@@ -308,20 +320,37 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
-                if (_categoryFilter != null) ...[
+                if (_categoryFilters.isNotEmpty ||
+                    _arrangementFilters.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: InputChip(
-                      avatar: const Icon(Icons.filter_alt_outlined, size: 18),
-                      label: Text(
-                        Strings.of(
-                          'workCategory_${_categoryFilter!.name}',
-                          lang,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final category in _categoryFilters)
+                        InputChip(
+                          avatar:
+                              const Icon(Icons.filter_alt_outlined, size: 18),
+                          label: Text(
+                            Strings.of('workCategory_${category.name}', lang),
+                          ),
+                          onDeleted: () =>
+                              setState(() => _categoryFilters.remove(category)),
                         ),
-                      ),
-                      onDeleted: () => setState(() => _categoryFilter = null),
-                    ),
+                      for (final arrangement in _arrangementFilters)
+                        InputChip(
+                          avatar: const Icon(Icons.schedule_outlined, size: 18),
+                          label: Text(
+                            Strings.of(
+                              'workArrangement_${arrangement.name}',
+                              lang,
+                            ),
+                          ),
+                          onDeleted: () => setState(
+                            () => _arrangementFilters.remove(arrangement),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -352,12 +381,15 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
         ),
       ];
 
-  Future<void> _showCategoryFilter(AppLanguage lang) =>
-      showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (sheetContext) => SafeArea(
+  Future<void> _showCategoryFilter(AppLanguage lang) {
+    final selectedCategories = {..._categoryFilters};
+    final selectedArrangements = {..._arrangementFilters};
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ConstrainedBox(
@@ -371,7 +403,7 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      Strings.of('filterByCategory', lang),
+                      Strings.of('filterMaids', lang),
                       style: Theme.of(sheetContext).textTheme.titleLarge,
                     ),
                   ),
@@ -379,47 +411,97 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
                     child: ListView(
                       shrinkWrap: true,
                       children: [
-                        _categoryFilterOption(
-                          sheetContext,
-                          label: Strings.of('allCategories', lang),
-                          selected: _categoryFilter == null,
-                          onTap: () => setState(() => _categoryFilter = null),
+                        _filterSectionTitle(
+                          context,
+                          Strings.of('workCategories', lang),
                         ),
-                        for (final category in AppData.maidWorkCategories)
-                          _categoryFilterOption(
-                            sheetContext,
-                            label: Strings.of(
-                              'workCategory_${category.name}',
-                              lang,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            FilterChip(
+                              label: Text(Strings.of('allCategories', lang)),
+                              selected: selectedCategories.isEmpty,
+                              onSelected: (_) =>
+                                  setSheetState(selectedCategories.clear),
                             ),
-                            selected: _categoryFilter == category,
-                            onTap: () =>
-                                setState(() => _categoryFilter = category),
-                          ),
+                            for (final category in AppData.maidWorkCategories)
+                              FilterChip(
+                                label: Text(
+                                  Strings.of(
+                                    'workCategory_${category.name}',
+                                    lang,
+                                  ),
+                                ),
+                                selected: selectedCategories.contains(category),
+                                onSelected: (selected) => setSheetState(() {
+                                  if (selected) {
+                                    selectedCategories.add(category);
+                                  } else {
+                                    selectedCategories.remove(category);
+                                  }
+                                }),
+                              ),
+                          ],
+                        ),
+                        _filterSectionTitle(
+                          context,
+                          Strings.of('workArrangements', lang),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            for (final arrangement
+                                in MaidWorkArrangement.values)
+                              FilterChip(
+                                label: Text(
+                                  Strings.of(
+                                    'workArrangement_${arrangement.name}',
+                                    lang,
+                                  ),
+                                ),
+                                selected:
+                                    selectedArrangements.contains(arrangement),
+                                onSelected: (selected) => setSheetState(() {
+                                  if (selected) {
+                                    selectedArrangements.add(arrangement);
+                                  } else {
+                                    selectedArrangements.remove(arrangement);
+                                  }
+                                }),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: () {
+                      setState(() {
+                        _categoryFilters = {...selectedCategories};
+                        _arrangementFilters = {...selectedArrangements};
+                      });
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(Strings.of('applyFilters', lang)),
                   ),
                 ],
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _categoryFilterOption(
-    BuildContext sheetContext, {
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) =>
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(label),
-        trailing: selected ? const Icon(Icons.check, color: brandMaroon) : null,
-        onTap: () {
-          onTap();
-          Navigator.of(sheetContext).pop();
-        },
+  Widget _filterSectionTitle(BuildContext context, String title) => Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
       );
 
   Widget _availableMaidCard(
@@ -441,6 +523,7 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
                 preferredAreas: maid.preferredAreas,
                 spokenLanguages: maid.spokenLanguages,
                 workCategories: maid.workCategories,
+                workArrangements: maid.workArrangements,
               ),
               if (!selected) ...[
                 const SizedBox(height: 12),
@@ -539,6 +622,7 @@ class _AddMaidScreenState extends State<AddMaidScreen> {
                 preferredAreas: maid.preferredAreas,
                 spokenLanguages: maid.spokenLanguages,
                 workCategories: maid.workCategories,
+                workArrangements: maid.workArrangements,
               ),
           ],
         ),

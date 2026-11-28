@@ -1392,6 +1392,10 @@ class SetMyProfileVariablesBuilder {
    _workCategories.value = t;
    return this;
   }
+  SetMyProfileVariablesBuilder workArrangements(List<MaidWorkArrangement>? t) {
+   _workArrangements.value = t;
+   return this;
+  }
 
   ...
 }
@@ -1401,6 +1405,7 @@ SahakaraConnector.instance.setMyProfile(
   spokenLanguages: spokenLanguages,
 )
 .workCategories(workCategories)
+.workArrangements(workArrangements)
 .execute();
 ```
 

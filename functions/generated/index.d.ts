@@ -58,6 +58,15 @@ export enum LeaveType {
   unpaid = "unpaid",
   sick = "sick",
 }
+export enum MaidWorkArrangement {
+  full_time = "full_time",
+  part_time = "part_time",
+  live_in = "live_in",
+  live_out = "live_out",
+  day_basis = "day_basis",
+  night_duty = "night_duty",
+  hourly = "hourly",
+}
 export enum MemberRole {
   owner = "owner",
   adult = "adult",
@@ -315,9 +324,11 @@ export interface AvailableMaidsData {
   users: ({
     id: UUIDString;
     name: string;
+    profilePhoto?: string | null;
     preferredAreas?: string[] | null;
     spokenLanguages?: AppLanguage[] | null;
     workCategories?: TaskCategory[] | null;
+    workArrangements?: MaidWorkArrangement[] | null;
   } & User_Key)[];
 }
 
@@ -605,6 +616,7 @@ export interface HouseholdMembersData {
       id: UUIDString;
       name: string;
       email: string;
+      profilePhoto?: string | null;
     } & User_Key;
   } & HouseholdMember_Key)[];
 }
@@ -731,9 +743,11 @@ export interface LibraryTasksData {
 export interface MaidProfileByEmailData {
   users: ({
     name: string;
+    profilePhoto?: string | null;
     preferredAreas?: string[] | null;
     spokenLanguages?: AppLanguage[] | null;
     workCategories?: TaskCategory[] | null;
+    workArrangements?: MaidWorkArrangement[] | null;
   })[];
 }
 
@@ -862,9 +876,11 @@ export interface MyProfileData {
     name: string;
     accountType: AccountType;
     language: AppLanguage;
+    profilePhoto?: string | null;
     preferredAreas?: string[] | null;
     spokenLanguages?: AppLanguage[] | null;
     workCategories?: TaskCategory[] | null;
+    workArrangements?: MaidWorkArrangement[] | null;
   } & User_Key)[];
 }
 
@@ -1086,11 +1102,20 @@ export interface SetMyProfileData {
   user_updateMany: number;
 }
 
+export interface SetMyProfilePhotoData {
+  user_updateMany: number;
+}
+
+export interface SetMyProfilePhotoVariables {
+  profilePhoto?: string | null;
+}
+
 export interface SetMyProfileVariables {
   name: string;
   preferredAreas: string[];
   spokenLanguages: AppLanguage[];
   workCategories?: TaskCategory[] | null;
+  workArrangements?: MaidWorkArrangement[] | null;
 }
 
 export interface ShoppingItem_Key {
@@ -1244,6 +1269,11 @@ export function setMyName(vars: SetMyNameVariables, options?: OperationOptions):
 export function setMyProfile(dc: DataConnect, vars: SetMyProfileVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SetMyProfileData>>;
 /** Generated Node Admin SDK operation action function for the 'SetMyProfile' Mutation. Allow users to pass in custom DataConnect instances. */
 export function setMyProfile(vars: SetMyProfileVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SetMyProfileData>>;
+
+/** Generated Node Admin SDK operation action function for the 'SetMyProfilePhoto' Mutation. Allow users to execute without passing in DataConnect. */
+export function setMyProfilePhoto(dc: DataConnect, vars?: SetMyProfilePhotoVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SetMyProfilePhotoData>>;
+/** Generated Node Admin SDK operation action function for the 'SetMyProfilePhoto' Mutation. Allow users to pass in custom DataConnect instances. */
+export function setMyProfilePhoto(vars?: SetMyProfilePhotoVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SetMyProfilePhotoData>>;
 
 /** Generated Node Admin SDK operation action function for the 'SetMyLanguage' Mutation. Allow users to execute without passing in DataConnect. */
 export function setMyLanguage(dc: DataConnect, vars: SetMyLanguageVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SetMyLanguageData>>;

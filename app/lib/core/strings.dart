@@ -70,6 +70,11 @@ class Strings {
       AppLanguage.si: 'වැඩ කරන කාණ්ඩ',
       AppLanguage.ta: 'பணி வகைகள்',
     },
+    'workArrangements': {
+      AppLanguage.en: 'Working arrangements',
+      AppLanguage.si: 'වැඩ කරන ආකාර',
+      AppLanguage.ta: 'வேலை ஏற்பாடுகள்',
+    },
     'addArea': {
       AppLanguage.en: 'Add an area, e.g. Nugegoda',
       AppLanguage.si: 'ප්‍රදේශයක් එක් කරන්න, උදා. නුගේගොඩ',
@@ -336,16 +341,26 @@ class Strings {
       AppLanguage.si: 'කාණ්ඩය අනුව පෙරහන් කරන්න',
       AppLanguage.ta: 'வகையின்படி வடிகட்டவும்',
     },
+    'filterMaids': {
+      AppLanguage.en: 'Filter maids',
+      AppLanguage.si: 'සහායකයන් පෙරහන් කරන්න',
+      AppLanguage.ta: 'உதவியாளர்களை வடிகட்டவும்',
+    },
     'allCategories': {
       AppLanguage.en: 'All categories',
       AppLanguage.si: 'සියලුම කාණ්ඩ',
       AppLanguage.ta: 'அனைத்து வகைகளும்',
     },
+    'applyFilters': {
+      AppLanguage.en: 'Apply filters',
+      AppLanguage.si: 'පෙරහන් යොදන්න',
+      AppLanguage.ta: 'வடிப்பான்களைப் பயன்படுத்து',
+    },
     'noMatchingMaids': {
-      AppLanguage.en: 'No maids match your search or category filter.',
-      AppLanguage.si: 'ඔබගේ සෙවීමට හෝ කාණ්ඩ පෙරහනට ගැළපෙන සහායකයන් නැත.',
+      AppLanguage.en: 'No maids match your search or selected filters.',
+      AppLanguage.si: 'ඔබගේ සෙවීමට හෝ තෝරාගත් පෙරහන්වලට ගැළපෙන සහායකයන් නැත.',
       AppLanguage.ta:
-          'உங்கள் தேடல் அல்லது வகை வடிகட்டிக்கு பொருந்தும் உதவியாளர்கள் இல்லை.',
+          'உங்கள் தேடல் அல்லது தேர்ந்தெடுத்த வடிப்பான்களுக்குப் பொருந்தும் உதவியாளர்கள் இல்லை.',
     },
     'inviteByEmail': {
       AppLanguage.en: 'Invite someone by email instead',
@@ -881,6 +896,41 @@ class Strings {
       AppLanguage.en: 'Outdoor, errands and family',
       AppLanguage.si: 'එළිමහන, පණිවිඩ සහ පවුල',
       AppLanguage.ta: 'வெளிப்புறம், வேலைகள், குடும்பம்',
+    },
+    'workArrangement_full_time': {
+      AppLanguage.en: 'Full-time maid',
+      AppLanguage.si: 'පූර්ණ කාලීන සහායක',
+      AppLanguage.ta: 'முழுநேர உதவியாளர்',
+    },
+    'workArrangement_part_time': {
+      AppLanguage.en: 'Part-time maid',
+      AppLanguage.si: 'අර්ධකාලීන සහායක',
+      AppLanguage.ta: 'பகுதிநேர உதவியாளர்',
+    },
+    'workArrangement_live_in': {
+      AppLanguage.en: 'Live-in maid',
+      AppLanguage.si: 'නිවසේ නවාතැන් ගන්නා සහායක',
+      AppLanguage.ta: 'வீட்டில் தங்கி வேலை செய்யும் உதவியாளர்',
+    },
+    'workArrangement_live_out': {
+      AppLanguage.en: 'Live-out maid',
+      AppLanguage.si: 'නිවසේ නොනවතින සහායක',
+      AppLanguage.ta: 'வீட்டில் தங்காமல் வேலை செய்யும் உதவியாளர்',
+    },
+    'workArrangement_day_basis': {
+      AppLanguage.en: 'Day-basis maid',
+      AppLanguage.si: 'දෛනික පදනමේ සහායක',
+      AppLanguage.ta: 'தினசரி அடிப்படையிலான உதவியாளர்',
+    },
+    'workArrangement_night_duty': {
+      AppLanguage.en: 'Night-duty maid',
+      AppLanguage.si: 'රාත්‍රී සේවා සහායක',
+      AppLanguage.ta: 'இரவு பணி உதவியாளர்',
+    },
+    'workArrangement_hourly': {
+      AppLanguage.en: 'Hourly maid',
+      AppLanguage.si: 'පැයක පදනමේ සහායක',
+      AppLanguage.ta: 'மணிநேர அடிப்படையிலான உதவியாளர்',
     },
     'category_other': {
       AppLanguage.en: 'Outdoor, errands and family',

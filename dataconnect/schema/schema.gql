@@ -38,6 +38,15 @@ enum TaskCategory {
   pet_care
   other
 }
+enum MaidWorkArrangement {
+  full_time
+  part_time
+  live_in
+  live_out
+  day_basis
+  night_duty
+  hourly
+}
 enum RecurrenceType { once daily weekly fortnightly monthly quarterly }
 enum TaskPriority { high medium low }
 enum TaskStatus { pending started done need_help cant_do carried_forward }
@@ -77,10 +86,12 @@ type User @table {
   # e.g. "Nugegoda"; spoken languages are app language codes. Work
   # categories are optional for compatibility with existing profiles. Maids
   # can select cleaning, cooking, childcare, elderly care, newborn care,
-  # laundry, and pet care.
+  # laundry, and pet care. Work arrangements describe the schedules they
+  # are available for.
   preferredAreas: [String!]
   spokenLanguages: [AppLanguage!]
   workCategories: [TaskCategory!]
+  workArrangements: [MaidWorkArrangement!]
   createdAt: Timestamp! @default(expr: "request.time")
 }
 

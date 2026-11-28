@@ -14,6 +14,7 @@ class ProfileDetails extends StatelessWidget {
   final String? name;
   final List<dc.EnumValue<dc.AppLanguage>>? spokenLanguages;
   final List<dc.EnumValue<dc.TaskCategory>>? workCategories;
+  final List<dc.EnumValue<dc.MaidWorkArrangement>>? workArrangements;
   final List<String>? preferredAreas;
   final String? area;
   final String? profilePhoto;
@@ -24,6 +25,7 @@ class ProfileDetails extends StatelessWidget {
     this.name,
     this.spokenLanguages,
     this.workCategories,
+    this.workArrangements,
     this.preferredAreas,
     this.area,
     this.profilePhoto,
@@ -41,6 +43,13 @@ class ProfileDetails extends StatelessWidget {
         if (workCategories?.any((w) => w.stringValue == c.name) == true)
           Strings.of('workCategory_${c.name}', lang),
     ];
+    final arrangements = [
+      for (final arrangement in dc.MaidWorkArrangement.values)
+        if (workArrangements
+                ?.any((item) => item.stringValue == arrangement.name) ==
+            true)
+          Strings.of('workArrangement_${arrangement.name}', lang),
+    ];
     final rows = [
       if (name?.isNotEmpty == true)
         _row(Icons.person_outline, Strings.of('name', lang), name!),
@@ -57,6 +66,12 @@ class ProfileDetails extends StatelessWidget {
           Icons.work_outline,
           Strings.of('workCategories', lang),
           categories.join(', '),
+        ),
+      if (arrangements.isNotEmpty)
+        _row(
+          Icons.schedule_outlined,
+          Strings.of('workArrangements', lang),
+          arrangements.join(', '),
         ),
       if (languages.isNotEmpty)
         _row(

@@ -149,6 +149,7 @@ class AppData {
     List<String> preferredAreas = const [],
     required List<String> spokenLanguages,
     List<String> workCategories = const [],
+    List<String> workArrangements = const [],
   }) async {
     await db
         .setMyProfile(
@@ -158,6 +159,9 @@ class AppData {
               spokenLanguages.map(AppLanguage.values.byName).toList(),
         )
         .workCategories(workCategories.map(TaskCategory.values.byName).toList())
+        .workArrangements(
+          workArrangements.map(MaidWorkArrangement.values.byName).toList(),
+        )
         .execute();
   }
 

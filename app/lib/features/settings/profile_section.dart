@@ -6,6 +6,7 @@ import '../../core/app_data.dart';
 import '../../core/app_language.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
+import '../../dataconnect_generated/sahakara.dart' show MaidWorkArrangement;
 
 /// The signed-in user's own profile in Settings: their name and the
 /// languages they speak, plus, for maids, the areas they'd like to work in
@@ -49,6 +50,10 @@ class _ProfileSectionState extends State<ProfileSection> {
   };
   late final Set<String> _workCategories = {
     for (final c in widget.profile.workCategories ?? const []) c.stringValue,
+  };
+  late final Set<String> _workArrangements = {
+    for (final arrangement in widget.profile.workArrangements ?? const [])
+      arrangement.stringValue,
   };
   bool _busy = false;
   String? _error;
@@ -165,6 +170,10 @@ class _ProfileSectionState extends State<ProfileSection> {
           for (final c in AppData.maidWorkCategories)
             if (_workCategories.contains(c.name)) c.name,
         ],
+        workArrangements: [
+          for (final arrangement in MaidWorkArrangement.values)
+            if (_workArrangements.contains(arrangement.name)) arrangement.name,
+        ],
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -272,6 +281,36 @@ class _ProfileSectionState extends State<ProfileSection> {
                                 () => selected
                                     ? _workCategories.add(category.name)
                                     : _workCategories.remove(category.name),
+                              ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              _OptionalHeading(
+                Strings.of('workArrangements', lang),
+                lang: lang,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final arrangement in MaidWorkArrangement.values)
+                    FilterChip(
+                      label: Text(
+                        Strings.of(
+                          'workArrangement_${arrangement.name}',
+                          lang,
+                        ),
+                      ),
+                      selected: _workArrangements.contains(arrangement.name),
+                      onSelected: _busy
+                          ? null
+                          : (selected) => setState(
+                                () => selected
+                                    ? _workArrangements.add(arrangement.name)
+                                    : _workArrangements
+                                        .remove(arrangement.name),
                               ),
                     ),
                 ],

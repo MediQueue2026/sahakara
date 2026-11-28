@@ -69,6 +69,17 @@ const LeaveType = {
 }
 exports.LeaveType = LeaveType;
 
+const MaidWorkArrangement = {
+  full_time: "full_time",
+  part_time: "part_time",
+  live_in: "live_in",
+  live_out: "live_out",
+  day_basis: "day_basis",
+  night_duty: "night_duty",
+  hourly: "hourly",
+}
+exports.MaidWorkArrangement = MaidWorkArrangement;
+
 const MemberRole = {
   owner: "owner",
   adult: "adult",
@@ -189,6 +200,13 @@ function setMyProfile(dcOrVarsOrOptions, varsOrOptions, options) {
   return dcInstance.executeMutation('SetMyProfile', inputVars, inputOpts);
 }
 exports.setMyProfile = setMyProfile;
+
+function setMyProfilePhoto(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, false);
+  dcInstance.useGen(true);
+  return dcInstance.executeMutation('SetMyProfilePhoto', inputVars, inputOpts);
+}
+exports.setMyProfilePhoto = setMyProfilePhoto;
 
 function setMyLanguage(dcOrVarsOrOptions, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);

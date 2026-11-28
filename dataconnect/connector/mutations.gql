@@ -42,6 +42,7 @@ mutation SetMyProfile(
   $preferredAreas: [String!]!
   $spokenLanguages: [AppLanguage!]!
   $workCategories: [TaskCategory!] = []
+  $workArrangements: [MaidWorkArrangement!] = []
 ) @auth(level: USER) {
   user_updateMany(
     where: { authUid: { eq_expr: "auth.uid" } }
@@ -50,6 +51,7 @@ mutation SetMyProfile(
       preferredAreas: $preferredAreas
       spokenLanguages: $spokenLanguages
       workCategories: $workCategories
+      workArrangements: $workArrangements
     }
   )
 }
