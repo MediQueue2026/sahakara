@@ -347,6 +347,43 @@ export interface CancelHouseholdInviteVariables {
   id: UUIDString;
 }
 
+export interface ChatMessage_Key {
+  id: UUIDString;
+  __typename?: 'ChatMessage_Key';
+}
+
+export interface ChatMessagesData {
+  chatMessages: ({
+    id: UUIDString;
+    body: string;
+    createdAt: TimestampString;
+    sender: {
+      id: UUIDString;
+    } & User_Key;
+  } & ChatMessage_Key)[];
+}
+
+export interface ChatMessagesVariables {
+  threadId: UUIDString;
+  since: TimestampString;
+}
+
+export interface ChatThreadForPairData {
+  chatThreads: ({
+    id: UUIDString;
+  } & ChatThread_Key)[];
+}
+
+export interface ChatThreadForPairVariables {
+  ownerId: UUIDString;
+  maidId: UUIDString;
+}
+
+export interface ChatThread_Key {
+  id: UUIDString;
+  __typename?: 'ChatThread_Key';
+}
+
 export interface CheckInData {
   attendance_insert: Attendance_Key;
 }
@@ -374,6 +411,15 @@ export interface ClaimInvitedProfileData {
 export interface Contract_Key {
   id: UUIDString;
   __typename?: 'Contract_Key';
+}
+
+export interface CreateChatThreadData {
+  chatThread_insert: ChatThread_Key;
+}
+
+export interface CreateChatThreadVariables {
+  ownerId: UUIDString;
+  maidId: UUIDString;
 }
 
 export interface CreateHouseholdData {
@@ -445,6 +491,14 @@ export interface DeleteDailyTaskData {
 
 export interface DeleteDailyTaskVariables {
   id: UUIDString;
+}
+
+export interface DeleteExpiredChatMessagesData {
+  chatMessage_deleteMany: number;
+}
+
+export interface DeleteExpiredChatMessagesVariables {
+  expiredBefore: TimestampString;
 }
 
 export interface DeleteGroceryItemData {
@@ -799,6 +853,36 @@ export interface MyAttendanceData {
   } & Attendance_Key)[];
 }
 
+export interface MyChatContactsData {
+  users: ({
+    id: UUIDString;
+    name: string;
+  } & User_Key)[];
+}
+
+export interface MyChatThreadsData {
+  chatThreads: ({
+    id: UUIDString;
+    updatedAt: TimestampString;
+    owner: {
+      id: UUIDString;
+      name: string;
+    } & User_Key;
+    maid: {
+      id: UUIDString;
+      name: string;
+    } & User_Key;
+    chatMessages_on_thread: ({
+      id: UUIDString;
+      body: string;
+      createdAt: TimestampString;
+      sender: {
+        id: UUIDString;
+      } & User_Key;
+    } & ChatMessage_Key)[];
+  } & ChatThread_Key)[];
+}
+
 export interface MyHouseholdInvitesData {
   householdMembers: ({
     id: UUIDString;
@@ -1063,6 +1147,16 @@ export interface ScheduleSalaryPaymentVariables {
   note?: string | null;
 }
 
+export interface SendChatMessageData {
+  chatMessage_insert: ChatMessage_Key;
+  chatThread_update?: ChatThread_Key | null;
+}
+
+export interface SendChatMessageVariables {
+  threadId: UUIDString;
+  body: string;
+}
+
 export interface SetHouseholdAreaData {
   household_updateMany: number;
 }
@@ -1149,6 +1243,7 @@ export interface TaskLog_Key {
 export interface TaskNotificationDetailsData {
   tasks: ({
     id: UUIDString;
+    dueDate: DateString;
     assignedTo?: {
       id: UUIDString;
       user: {
@@ -1162,6 +1257,8 @@ export interface TaskNotificationDetailsData {
       customTitle?: string | null;
       customTitleSi?: string | null;
       customTitleTa?: string | null;
+      estMinutes?: number | null;
+      priority: TaskPriority;
       library?: {
         nameEn: string;
         nameSi?: string | null;
@@ -1294,6 +1391,21 @@ export function removeMyFcmToken(vars: RemoveMyFcmTokenVariables, options?: Oper
 export function removeInvalidFcmToken(dc: DataConnect, vars: RemoveInvalidFcmTokenVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<RemoveInvalidFcmTokenData>>;
 /** Generated Node Admin SDK operation action function for the 'RemoveInvalidFcmToken' Mutation. Allow users to pass in custom DataConnect instances. */
 export function removeInvalidFcmToken(vars: RemoveInvalidFcmTokenVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<RemoveInvalidFcmTokenData>>;
+
+/** Generated Node Admin SDK operation action function for the 'DeleteExpiredChatMessages' Mutation. Allow users to execute without passing in DataConnect. */
+export function deleteExpiredChatMessages(dc: DataConnect, vars: DeleteExpiredChatMessagesVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<DeleteExpiredChatMessagesData>>;
+/** Generated Node Admin SDK operation action function for the 'DeleteExpiredChatMessages' Mutation. Allow users to pass in custom DataConnect instances. */
+export function deleteExpiredChatMessages(vars: DeleteExpiredChatMessagesVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<DeleteExpiredChatMessagesData>>;
+
+/** Generated Node Admin SDK operation action function for the 'CreateChatThread' Mutation. Allow users to execute without passing in DataConnect. */
+export function createChatThread(dc: DataConnect, vars: CreateChatThreadVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<CreateChatThreadData>>;
+/** Generated Node Admin SDK operation action function for the 'CreateChatThread' Mutation. Allow users to pass in custom DataConnect instances. */
+export function createChatThread(vars: CreateChatThreadVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<CreateChatThreadData>>;
+
+/** Generated Node Admin SDK operation action function for the 'SendChatMessage' Mutation. Allow users to execute without passing in DataConnect. */
+export function sendChatMessage(dc: DataConnect, vars: SendChatMessageVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SendChatMessageData>>;
+/** Generated Node Admin SDK operation action function for the 'SendChatMessage' Mutation. Allow users to pass in custom DataConnect instances. */
+export function sendChatMessage(vars: SendChatMessageVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SendChatMessageData>>;
 
 /** Generated Node Admin SDK operation action function for the 'SetHouseholdArea' Mutation. Allow users to execute without passing in DataConnect. */
 export function setHouseholdArea(dc: DataConnect, vars: SetHouseholdAreaVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<SetHouseholdAreaData>>;
@@ -1489,6 +1601,26 @@ export function createTaskFromTemplate(vars: CreateTaskFromTemplateVariables, op
 export function myProfile(dc: DataConnect, options?: OperationOptions): Promise<ExecuteOperationResponse<MyProfileData>>;
 /** Generated Node Admin SDK operation action function for the 'MyProfile' Query. Allow users to pass in custom DataConnect instances. */
 export function myProfile(options?: OperationOptions): Promise<ExecuteOperationResponse<MyProfileData>>;
+
+/** Generated Node Admin SDK operation action function for the 'MyChatContacts' Query. Allow users to execute without passing in DataConnect. */
+export function myChatContacts(dc: DataConnect, options?: OperationOptions): Promise<ExecuteOperationResponse<MyChatContactsData>>;
+/** Generated Node Admin SDK operation action function for the 'MyChatContacts' Query. Allow users to pass in custom DataConnect instances. */
+export function myChatContacts(options?: OperationOptions): Promise<ExecuteOperationResponse<MyChatContactsData>>;
+
+/** Generated Node Admin SDK operation action function for the 'MyChatThreads' Query. Allow users to execute without passing in DataConnect. */
+export function myChatThreads(dc: DataConnect, options?: OperationOptions): Promise<ExecuteOperationResponse<MyChatThreadsData>>;
+/** Generated Node Admin SDK operation action function for the 'MyChatThreads' Query. Allow users to pass in custom DataConnect instances. */
+export function myChatThreads(options?: OperationOptions): Promise<ExecuteOperationResponse<MyChatThreadsData>>;
+
+/** Generated Node Admin SDK operation action function for the 'ChatThreadForPair' Query. Allow users to execute without passing in DataConnect. */
+export function chatThreadForPair(dc: DataConnect, vars: ChatThreadForPairVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ChatThreadForPairData>>;
+/** Generated Node Admin SDK operation action function for the 'ChatThreadForPair' Query. Allow users to pass in custom DataConnect instances. */
+export function chatThreadForPair(vars: ChatThreadForPairVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ChatThreadForPairData>>;
+
+/** Generated Node Admin SDK operation action function for the 'ChatMessages' Query. Allow users to execute without passing in DataConnect. */
+export function chatMessages(dc: DataConnect, vars: ChatMessagesVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ChatMessagesData>>;
+/** Generated Node Admin SDK operation action function for the 'ChatMessages' Query. Allow users to pass in custom DataConnect instances. */
+export function chatMessages(vars: ChatMessagesVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ChatMessagesData>>;
 
 /** Generated Node Admin SDK operation action function for the 'TaskNotificationDetails' Query. Allow users to execute without passing in DataConnect. */
 export function taskNotificationDetails(dc: DataConnect, vars: TaskNotificationDetailsVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<TaskNotificationDetailsData>>;

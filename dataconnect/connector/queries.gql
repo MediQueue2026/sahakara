@@ -31,9 +31,137 @@ query MyProfile @auth(level: USER) {
   }
 }
 
+# Owners can chat with active accepted staff in their households; staff can
+# chat with the owner of each active accepted household they belong to.
+query MyChatContacts @auth(level: USER) {
+  users(
+    where: {
+      _or: [
+        {
+          _and: [
+            { accountType: { eq: maid } }
+            {
+              householdMembers_on_user: {
+                exist: {
+                  active: { eq: true }
+                  status: { eq: accepted }
+                  role: { ne: owner }
+                  household: { owner: { authUid: { eq_expr: "auth.uid" } } }
+                }
+              }
+            }
+          ]
+        }
+        {
+          _and: [
+            { accountType: { eq: owner } }
+            {
+              households_on_owner: {
+                exist: {
+                  householdMembers_on_household: {
+                    exist: {
+                      active: { eq: true }
+                      status: { eq: accepted }
+                      role: { ne: owner }
+                      user: { authUid: { eq_expr: "auth.uid" } }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+    orderBy: [{ name: ASC }]
+  ) {
+    id
+    name
+  }
+}
+
+query MyChatThreads @auth(level: USER) {
+  chatThreads(
+    where: {
+      _or: [
+        { owner: { authUid: { eq_expr: "auth.uid" } } }
+        { maid: { authUid: { eq_expr: "auth.uid" } } }
+      ]
+    }
+    orderBy: [{ updatedAt: DESC }]
+  ) {
+    id
+    updatedAt
+    owner {
+      id
+      name
+    }
+    maid {
+      id
+      name
+    }
+    chatMessages_on_thread(orderBy: [{ createdAt: DESC }], limit: 1) {
+      id
+      body
+      createdAt
+      sender {
+        id
+      }
+    }
+  }
+}
+
+query ChatThreadForPair($ownerId: UUID!, $maidId: UUID!) @auth(level: USER) {
+  chatThreads(
+    where: {
+      _and: [
+        { owner: { id: { eq: $ownerId } } }
+        { maid: { id: { eq: $maidId } } }
+        {
+          _or: [
+            { owner: { authUid: { eq_expr: "auth.uid" } } }
+            { maid: { authUid: { eq_expr: "auth.uid" } } }
+          ]
+        }
+      ]
+    }
+    limit: 1
+  ) {
+    id
+  }
+}
+
+query ChatMessages($threadId: UUID!, $since: Timestamp!) @auth(level: USER) {
+  chatMessages(
+    where: {
+      thread: {
+        _and: [
+          { id: { eq: $threadId } }
+          {
+            _or: [
+              { owner: { authUid: { eq_expr: "auth.uid" } } }
+              { maid: { authUid: { eq_expr: "auth.uid" } } }
+            ]
+          }
+        ]
+      }
+      createdAt: { gt: $since }
+    }
+    orderBy: [{ createdAt: ASC }]
+  ) {
+    id
+    body
+    createdAt
+    sender {
+      id
+    }
+  }
+}
+
 query TaskNotificationDetails($taskId: UUID!) @auth(level: NO_ACCESS) {
   tasks(where: { id: { eq: $taskId } }, limit: 1) {
     id
+    dueDate
     assignedTo {
       id
       user {
@@ -47,6 +175,8 @@ query TaskNotificationDetails($taskId: UUID!) @auth(level: NO_ACCESS) {
       customTitle
       customTitleSi
       customTitleTa
+      estMinutes
+      priority
       library {
         nameEn
         nameSi

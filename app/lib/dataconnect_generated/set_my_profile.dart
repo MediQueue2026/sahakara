@@ -90,12 +90,12 @@ class SetMyProfileVariables {
         .map((e) => TaskCategory.values.byName(e))
         .toList();
   
-
+  
     workArrangements = Optional.optional(listDeserializer((data) => MaidWorkArrangement.values.byName(data)), listSerializer(enumSerializer));
     workArrangements.value = json['workArrangements'] == null ? null : (json['workArrangements'] as List<dynamic>)
         .map((e) => MaidWorkArrangement.values.byName(e))
         .toList();
-
+  
   }
   @override
   bool operator ==(Object other) {
@@ -110,7 +110,7 @@ class SetMyProfileVariables {
     return name == otherTyped.name && 
     preferredAreas == otherTyped.preferredAreas && 
     spokenLanguages == otherTyped.spokenLanguages && 
-    workCategories == otherTyped.workCategories &&
+    workCategories == otherTyped.workCategories && 
     workArrangements == otherTyped.workArrangements;
     
   }

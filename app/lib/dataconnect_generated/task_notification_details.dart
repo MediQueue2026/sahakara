@@ -20,11 +20,13 @@ class TaskNotificationDetailsVariablesBuilder {
 @immutable
 class TaskNotificationDetailsTasks {
   final String id;
+  final DateTime dueDate;
   final TaskNotificationDetailsTasksAssignedTo? assignedTo;
   final TaskNotificationDetailsTasksTemplate template;
   TaskNotificationDetailsTasks.fromJson(dynamic json):
   
   id = nativeFromJson<String>(json['id']),
+  dueDate = nativeFromJson<DateTime>(json['dueDate']),
   assignedTo = json['assignedTo'] == null ? null : TaskNotificationDetailsTasksAssignedTo.fromJson(json['assignedTo']),
   template = TaskNotificationDetailsTasksTemplate.fromJson(json['template']);
   @override
@@ -38,17 +40,19 @@ class TaskNotificationDetailsTasks {
 
     final TaskNotificationDetailsTasks otherTyped = other as TaskNotificationDetailsTasks;
     return id == otherTyped.id && 
+    dueDate == otherTyped.dueDate && 
     assignedTo == otherTyped.assignedTo && 
     template == otherTyped.template;
     
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, assignedTo.hashCode, template.hashCode]);
+  int get hashCode => Object.hashAll([id.hashCode, dueDate.hashCode, assignedTo.hashCode, template.hashCode]);
   
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
     json['id'] = nativeToJson<String>(id);
+    json['dueDate'] = nativeToJson<DateTime>(dueDate);
     if (assignedTo != null) {
       json['assignedTo'] = assignedTo!.toJson();
     }
@@ -58,6 +62,7 @@ class TaskNotificationDetailsTasks {
 
   TaskNotificationDetailsTasks({
     required this.id,
+    required this.dueDate,
     this.assignedTo,
     required this.template,
   });
@@ -184,6 +189,8 @@ class TaskNotificationDetailsTasksTemplate {
   final String? customTitle;
   final String? customTitleSi;
   final String? customTitleTa;
+  final int? estMinutes;
+  final EnumValue<TaskPriority> priority;
   final TaskNotificationDetailsTasksTemplateLibrary? library;
   final TaskNotificationDetailsTasksTemplateHousehold household;
   TaskNotificationDetailsTasksTemplate.fromJson(dynamic json):
@@ -191,6 +198,8 @@ class TaskNotificationDetailsTasksTemplate {
   customTitle = json['customTitle'] == null ? null : nativeFromJson<String>(json['customTitle']),
   customTitleSi = json['customTitleSi'] == null ? null : nativeFromJson<String>(json['customTitleSi']),
   customTitleTa = json['customTitleTa'] == null ? null : nativeFromJson<String>(json['customTitleTa']),
+  estMinutes = json['estMinutes'] == null ? null : nativeFromJson<int>(json['estMinutes']),
+  priority = taskPriorityDeserializer(json['priority']),
   library = json['library'] == null ? null : TaskNotificationDetailsTasksTemplateLibrary.fromJson(json['library']),
   household = TaskNotificationDetailsTasksTemplateHousehold.fromJson(json['household']);
   @override
@@ -206,12 +215,14 @@ class TaskNotificationDetailsTasksTemplate {
     return customTitle == otherTyped.customTitle && 
     customTitleSi == otherTyped.customTitleSi && 
     customTitleTa == otherTyped.customTitleTa && 
+    estMinutes == otherTyped.estMinutes && 
+    priority == otherTyped.priority && 
     library == otherTyped.library && 
     household == otherTyped.household;
     
   }
   @override
-  int get hashCode => Object.hashAll([customTitle.hashCode, customTitleSi.hashCode, customTitleTa.hashCode, library.hashCode, household.hashCode]);
+  int get hashCode => Object.hashAll([customTitle.hashCode, customTitleSi.hashCode, customTitleTa.hashCode, estMinutes.hashCode, priority.hashCode, library.hashCode, household.hashCode]);
   
 
   Map<String, dynamic> toJson() {
@@ -225,6 +236,12 @@ class TaskNotificationDetailsTasksTemplate {
     if (customTitleTa != null) {
       json['customTitleTa'] = nativeToJson<String?>(customTitleTa);
     }
+    if (estMinutes != null) {
+      json['estMinutes'] = nativeToJson<int?>(estMinutes);
+    }
+    json['priority'] = 
+    taskPrioritySerializer(priority)
+    ;
     if (library != null) {
       json['library'] = library!.toJson();
     }
@@ -236,6 +253,8 @@ class TaskNotificationDetailsTasksTemplate {
     this.customTitle,
     this.customTitleSi,
     this.customTitleTa,
+    this.estMinutes,
+    required this.priority,
     this.library,
     required this.household,
   });

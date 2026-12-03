@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:firebase_data_connect/firebase_data_connect.dart'
-    show Timestamp;
+    show DataSource, QueryFetchPolicy, Timestamp;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:translator/translator.dart';
 
@@ -28,6 +29,9 @@ typedef MySalaryPayment = MySalaryPaymentsSalaryPayments;
 typedef HouseholdSalaryPayment = HouseholdSalaryPaymentsSalaryPayments;
 typedef MyAdvanceRequest = MyAdvanceRequestsAdvanceRequests;
 typedef HouseholdAdvanceRequest = HouseholdAdvanceRequestsAdvanceRequests;
+typedef ChatThreadRow = MyChatThreadsChatThreads;
+typedef ChatContact = MyChatContactsUsers;
+typedef ChatMessageRow = ChatMessagesChatMessages;
 
 class Membership {
   final String id;
@@ -70,6 +74,178 @@ class WrongAccountTypeException implements Exception {
 /// calls an operation from dataconnect/connector/ — that's where the schema
 /// and the access rules live; this just wraps them thinly.
 class AppData {
+  static Stream<List<ChatThreadRow>> watchMyChatThreads() async* {
+    final query = db.myChatThreads();
+    final initial = await query
+        .ref()
+        .execute(fetchPolicy: QueryFetchPolicy.serverOnly)
+        .timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => throw TimeoutException(
+            'Loading conversations timed out. Check your connection and deployment.',
+          ),
+        );
+    yield initial.data.chatThreads;
+    yield* _withRefresh(
+      query
+          .ref()
+          .subscribe()
+          .where((result) => result.source == DataSource.server)
+          .map((result) => result.data.chatThreads),
+      () async => (await query.ref().execute(
+                fetchPolicy: QueryFetchPolicy.serverOnly,
+              ))
+          .data
+          .chatThreads,
+      const Duration(seconds: 6),
+    );
+  }
+
+  static Stream<List<ChatContact>> watchMyChatContacts() async* {
+    final query = db.myChatContacts();
+    final initial = await query.execute().timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => throw TimeoutException(
+            'Loading chat contacts timed out. Check your connection and deployment.',
+          ),
+        );
+    yield initial.data.users;
+    yield* query.ref().subscribe().map((result) => result.data.users);
+  }
+
+  static Stream<List<ChatMessageRow>> watchChatMessages(
+    String threadId,
+  ) async* {
+    final since = Timestamp.fromJson(
+      DateTime.now()
+          .toUtc()
+          .subtract(const Duration(days: 7))
+          .toIso8601String(),
+    );
+    final query = db.chatMessages(threadId: threadId, since: since);
+    final initial = await query
+        .ref()
+        .execute(fetchPolicy: QueryFetchPolicy.serverOnly)
+        .timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => throw TimeoutException(
+            'Loading messages timed out. Check your connection and deployment.',
+          ),
+        );
+    yield initial.data.chatMessages;
+    yield* _withRefresh(
+          query
+              .ref()
+              .subscribe()
+              .where((result) => result.source == DataSource.server)
+              .map((result) => result.data.chatMessages),
+      () async => (await query.ref().execute(
+                fetchPolicy: QueryFetchPolicy.serverOnly,
+              ))
+          .data
+          .chatMessages,
+      const Duration(seconds: 3),
+    );
+  }
+
+  static Future<List<ChatMessageRow>> fetchChatMessages(
+    String threadId,
+  ) async {
+    final since = Timestamp.fromJson(
+      DateTime.now()
+          .toUtc()
+          .subtract(const Duration(days: 7))
+          .toIso8601String(),
+    );
+    final result = await db
+        .chatMessages(threadId: threadId, since: since)
+        .ref()
+        .execute(fetchPolicy: QueryFetchPolicy.serverOnly)
+        .timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => throw TimeoutException(
+            'Refreshing messages timed out. Check your connection and deployment.',
+          ),
+        );
+    return result.data.chatMessages;
+  }
+
+  static Stream<T> _withRefresh<T>(
+    Stream<T> updates,
+    Future<T> Function() refresh,
+    Duration interval,
+  ) {
+    late final StreamController<T> controller;
+    StreamSubscription<T>? subscription;
+    Timer? timer;
+    var refreshing = false;
+
+    controller = StreamController<T>(
+      onListen: () {
+        subscription = updates.listen(
+          controller.add,
+          onError: controller.addError,
+        );
+        timer = Timer.periodic(interval, (_) async {
+          if (refreshing || controller.isClosed) return;
+          refreshing = true;
+          try {
+            final result =
+                await refresh().timeout(const Duration(seconds: 15));
+            if (!controller.isClosed) controller.add(result);
+          } catch (error, stackTrace) {
+            if (!controller.isClosed) controller.addError(error, stackTrace);
+          } finally {
+            refreshing = false;
+          }
+        });
+      },
+      onCancel: () async {
+        timer?.cancel();
+        await subscription?.cancel();
+      },
+    );
+
+    return controller.stream;
+  }
+
+  static Future<String> getOrCreateChatThread({
+    required String ownerId,
+    required String maidId,
+  }) async {
+    final existing = await _findChatThread(ownerId: ownerId, maidId: maidId);
+    if (existing != null) return existing;
+
+    try {
+      final result =
+          await db.createChatThread(ownerId: ownerId, maidId: maidId).execute();
+      return result.data.chatThread_insert.id;
+    } catch (error, stackTrace) {
+      final raced = await _findChatThread(ownerId: ownerId, maidId: maidId);
+      if (raced != null) return raced;
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  static Future<String?> _findChatThread({
+    required String ownerId,
+    required String maidId,
+  }) async {
+    final result =
+        await db.chatThreadForPair(ownerId: ownerId, maidId: maidId).execute();
+    final threads = result.data.chatThreads;
+    return threads.isEmpty ? null : threads.first.id;
+  }
+
+  static Future<void> sendChatMessage({
+    required String threadId,
+    required String body,
+  }) async {
+    final trimmedBody = body.trim();
+    if (trimmedBody.isEmpty) return;
+    await db.sendChatMessage(threadId: threadId, body: trimmedBody).execute();
+  }
+
   /// Categories a maid can select as services offered in their profile.
   /// The original kitchen and other options remain available for existing
   /// profiles.

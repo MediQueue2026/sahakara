@@ -715,6 +715,43 @@ class Strings {
       AppLanguage.si: 'මගේ කාර්ය',
       AppLanguage.ta: 'என் பணிகள்',
     },
+    'chat': {
+      AppLanguage.en: 'Chat',
+      AppLanguage.si: 'කතාබහ',
+      AppLanguage.ta: 'அரட்டை',
+    },
+    'chatUnread': {
+      AppLanguage.en: 'Chat, unread messages',
+      AppLanguage.si: 'කතාබහ, නොකියවූ පණිවිඩ',
+      AppLanguage.ta: 'அரட்டை, படிக்காத செய்திகள்',
+    },
+    'newChat': {
+      AppLanguage.en: 'New chat',
+      AppLanguage.si: 'නව කතාබහ',
+      AppLanguage.ta: 'புதிய அரட்டை',
+    },
+    'noChats': {
+      AppLanguage.en:
+          'No conversations yet. Start a chat with a household member.',
+      AppLanguage.si: 'තවම කතාබහක් නැත. නිවසේ සාමාජිකයෙකු සමඟ කතාබහක් අරඹන්න.',
+      AppLanguage.ta:
+          'உரையாடல்கள் இல்லை. வீட்டினருடன் புதிய அரட்டையைத் தொடங்குங்கள்.',
+    },
+    'chooseChatContact': {
+      AppLanguage.en: 'Choose a household member to chat with',
+      AppLanguage.si: 'කතා කිරීමට නිවසේ සාමාජිකයෙකු තෝරන්න',
+      AppLanguage.ta: 'அரட்டையிட வீட்டினரைத் தேர்ந்தெடுக்கவும்',
+    },
+    'messageHint': {
+      AppLanguage.en: 'Message',
+      AppLanguage.si: 'පණිවිඩය',
+      AppLanguage.ta: 'செய்தி',
+    },
+    'messagesDisappear': {
+      AppLanguage.en: 'Messages are automatically deleted after 7 days.',
+      AppLanguage.si: 'දින 7කට පසු පණිවිඩ ස්වයංක්‍රීයව මකා දමනු ලැබේ.',
+      AppLanguage.ta: 'செய்திகள் 7 நாட்களுக்குப் பிறகு தானாக நீக்கப்படும்.',
+    },
     'myContract': {
       AppLanguage.en: 'My contract',
       AppLanguage.si: 'මගේ ගිවිසුම',
