@@ -74,8 +74,21 @@ class _MissingConfigApp extends StatelessWidget {
 
 /// One Flutter codebase, two front doors: the owner/maid experience on
 /// mobile, and the staff admin panel on web.
-class RootApp extends StatelessWidget {
+class RootApp extends StatefulWidget {
   const RootApp({super.key});
+
+  @override
+  State<RootApp> createState() => _RootAppState();
+}
+
+class _RootAppState extends State<RootApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FcmService.flushPendingForegroundNotifications();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +96,7 @@ class RootApp extends StatelessWidget {
       title: 'Sahakara',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
+      scaffoldMessengerKey: FcmService.scaffoldMessengerKey,
       home: kIsWeb ? const AdminApp() : const MobileApp(),
     );
   }

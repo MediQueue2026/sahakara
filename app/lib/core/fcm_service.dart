@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
@@ -19,14 +20,18 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class FcmService {
   FcmService._();
 
+  static final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
   static const _savedTokenKey = 'fcm.savedDeviceToken';
 
   static Future<void>? _initialization;
   static Future<void>? _permissionRequest;
   static Future<void> _tokenSync = Future<void>.value();
+  static VoidCallback? _openTasks;
+  static final List<RemoteMessage> _pendingForegroundMessages = [];
   static String? _currentToken;
   static String? _savedToken;
   static bool _userReady = false;
+  static bool _pendingTaskNavigation = false;
 
   static Future<void> initialize() => _initialization ??= _initialize();
 
@@ -38,6 +43,9 @@ class FcmService {
     );
     FirebaseMessaging.onMessage.listen((message) {
       debugPrint('Received foreground message: ${message.messageId}');
+      debugPrint('Foreground notification: ${message.notification}');
+      debugPrint('Foreground data: ${message.data}');
+      _showForegroundNotification(message);
     });
     FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
     FirebaseMessaging.instance.onTokenRefresh.listen((token) {
@@ -58,13 +66,15 @@ class FcmService {
     if (initialMessage != null) {
       _handleNotificationTap(initialMessage);
     }
+
+    await _requestNotificationPermission();
   }
 
   static Future<void> onUserReady() async {
     if (kIsWeb) return;
     _userReady = true;
     await initialize();
-    await _requestPermission();
+    await _requestNotificationPermission();
     _currentToken = await FirebaseMessaging.instance.getToken();
     debugPrint('FCM device token: $_currentToken');
     await _queueTokenSync();
@@ -75,12 +85,24 @@ class FcmService {
     if (pending != null) return pending;
 
     final request =
-        FirebaseMessaging.instance.requestPermission().then<void>((_) {});
+        FirebaseMessaging.instance.requestPermission().then<void>((settings) {
+      debugPrint(
+        'Notification permission: ${settings.authorizationStatus.name}',
+      );
+    });
     _permissionRequest = request;
     return request.catchError((Object error, StackTrace stackTrace) {
       _permissionRequest = null;
       Error.throwWithStackTrace(error, stackTrace);
     });
+  }
+
+  static Future<void> _requestNotificationPermission() async {
+    try {
+      await _requestPermission();
+    } catch (error, stackTrace) {
+      _logError('Could not request notification permission', error, stackTrace);
+    }
   }
 
   static Future<void> _queueTokenSync() {
@@ -172,6 +194,102 @@ class FcmService {
 
   static void _handleNotificationTap(RemoteMessage message) {
     debugPrint('Notification opened the app: ${message.messageId}');
+    _openTaskNotification(message);
+  }
+
+  static void setTaskNavigationHandler(VoidCallback? handler) {
+    _openTasks = handler;
+    if (handler != null && _pendingTaskNavigation) {
+      _pendingTaskNavigation = false;
+      handler();
+    }
+  }
+
+  static void flushPendingForegroundNotifications() {
+    final pending = List<RemoteMessage>.of(_pendingForegroundMessages);
+    _pendingForegroundMessages.clear();
+    for (final message in pending) {
+      _showForegroundNotification(message);
+    }
+  }
+
+  static void _showForegroundNotification(RemoteMessage message) {
+    final title = _firstNonEmpty([
+      message.notification?.title,
+      message.data['title'],
+      message.data['notificationTitle'],
+    ]);
+    final body = _firstNonEmpty([
+      message.notification?.body,
+      message.data['body'],
+      message.data['message'],
+      message.data['notificationBody'],
+    ]);
+    final displayTitle = title ?? 'New notification';
+    final displayBody = body ??
+        (message.data.isEmpty
+            ? 'You have a new update.'
+            : message.data.entries
+                .map((entry) => '${entry.key}: ${entry.value}')
+                .join(' • '));
+
+    final messenger = scaffoldMessengerKey.currentState;
+    if (messenger == null) {
+      _pendingForegroundMessages.add(message);
+      debugPrint('Could not show foreground notification: app messenger is '
+          'not available yet; queued it for display');
+      return;
+    }
+
+    messenger.showMaterialBanner(
+      MaterialBanner(
+        content: InkWell(
+          onTap: () {
+            messenger.hideCurrentMaterialBanner();
+            _openTaskNotification(message);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  displayTitle,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(displayBody),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Dismiss notification',
+            onPressed: messenger.hideCurrentMaterialBanner,
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String? _firstNonEmpty(Iterable<String?> values) {
+    for (final value in values) {
+      if (value != null && value.trim().isNotEmpty) return value;
+    }
+    return null;
+  }
+
+  static void _openTaskNotification(RemoteMessage message) {
+    if (message.data['type'] != 'task_assigned') return;
+
+    final openTasks = _openTasks;
+    if (openTasks == null) {
+      _pendingTaskNavigation = true;
+      return;
+    }
+    openTasks();
   }
 
   static void _logError(String action, Object error, StackTrace stackTrace) {

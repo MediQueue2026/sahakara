@@ -55,7 +55,7 @@ class MaidProfileByEmailUsers {
     profilePhoto == otherTyped.profilePhoto && 
     preferredAreas == otherTyped.preferredAreas && 
     spokenLanguages == otherTyped.spokenLanguages && 
-    workCategories == otherTyped.workCategories &&
+    workCategories == otherTyped.workCategories && 
     workArrangements == otherTyped.workArrangements;
     
   }

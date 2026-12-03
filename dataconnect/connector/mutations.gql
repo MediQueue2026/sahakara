@@ -123,6 +123,89 @@ mutation RemoveInvalidFcmToken($token: String!) @auth(level: NO_ACCESS) {
   userDeviceToken_deleteMany(where: { token: { eq: $token } })
 }
 
+mutation DeleteExpiredChatMessages($expiredBefore: Timestamp!)
+@auth(level: NO_ACCESS) {
+  chatMessage_deleteMany(where: { createdAt: { lt: $expiredBefore } })
+}
+
+# Creates one thread for a real, active owner/maid pair. A unique constraint
+# on the pair prevents duplicate conversations if both users start one at once.
+mutation CreateChatThread($ownerId: UUID!, $maidId: UUID!)
+@auth(level: USER)
+@transaction {
+  query @redact {
+    users(
+      where: {
+        _or: [
+          { id: { eq: $ownerId }, authUid: { eq_expr: "auth.uid" } }
+          { id: { eq: $maidId }, authUid: { eq_expr: "auth.uid" } }
+        ]
+      }
+    )
+      @check(
+        expr: "this.size() == 1"
+        message: "Only a conversation participant can create its thread"
+      ) {
+      id
+    }
+    householdMembers(
+      where: {
+        user: { id: { eq: $maidId } }
+        active: { eq: true }
+        status: { eq: accepted }
+        role: { ne: owner }
+        household: { owner: { id: { eq: $ownerId } } }
+      }
+    )
+      @check(
+        expr: "this.size() > 0"
+        message: "Chat participants must share an active household"
+      ) {
+      id
+    }
+  }
+  chatThread_insert(data: { ownerId: $ownerId, maidId: $maidId })
+}
+
+mutation SendChatMessage($threadId: UUID!, $body: String!)
+@auth(expr: "auth.uid != '' && vars.body != ''")
+@transaction {
+  query @redact {
+    users(where: { authUid: { eq_expr: "auth.uid" } })
+      @check(expr: "this.size() == 1", message: "Profile not found") {
+      id
+    }
+    chatThreads(
+      where: {
+        _and: [
+          { id: { eq: $threadId } }
+          {
+            _or: [
+              { owner: { authUid: { eq_expr: "auth.uid" } } }
+              { maid: { authUid: { eq_expr: "auth.uid" } } }
+            ]
+          }
+        ]
+      }
+    )
+      @check(
+        expr: "this.size() == 1"
+        message: "Only chat participants can send messages"
+      ) {
+      id
+    }
+  }
+  chatMessage_insert(
+    data: {
+      threadId: $threadId
+      senderId_expr: "response.query.users[0].id"
+      body: $body
+      createdAt_expr: "request.time"
+    }
+  )
+  chatThread_update(id: $threadId, data: { updatedAt_expr: "request.time" })
+}
+
 # ── households & membership ─────────────────────────────────────────────
 
 # Owner sets the area the house is in. Matches nothing for anyone else.

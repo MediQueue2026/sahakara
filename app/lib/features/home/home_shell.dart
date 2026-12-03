@@ -1,15 +1,20 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../core/app_data.dart';
 import '../../core/app_language.dart';
+import '../../core/chat_read_state.dart';
+import '../../core/fcm_service.dart';
 import '../../core/glass.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../core/transitions.dart';
 import '../contract/contract_detail_screen.dart';
 import '../contract/contract_screen.dart';
+import '../chat/chat_screens.dart';
+import '../chat/chat_unread_badge.dart';
 import '../settings/settings_screen.dart';
 import '../tasks/daily_tasks_screen.dart';
 import '../tasks/my_tasks_screen.dart';
@@ -48,15 +53,45 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  StreamSubscription<List<ChatThreadRow>>? _chatThreadsSubscription;
 
   @override
   void initState() {
     super.initState();
+    FcmService.setTaskNavigationHandler(_openTasksTab);
+    _chatThreadsSubscription = AppData.watchMyChatThreads().listen(
+      (threads) {
+        ChatReadState.refresh(
+          profileId: widget.profile.id,
+          threads: threads,
+        ).catchError((Object error, StackTrace stackTrace) {
+          debugPrint('Could not refresh chat unread state: $error');
+        });
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('Could not watch chat unread state: $error');
+      },
+    );
     if (widget.openProfileOnStart) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _openSettings(widget.lang.value, welcome: true);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    FcmService.setTaskNavigationHandler(null);
+    _chatThreadsSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _openTasksTab() {
+    if (!mounted) return;
+    setState(() {
+      _index = widget.membership.role.stringValue == 'owner' ? 1 : 0;
+    });
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -80,6 +115,30 @@ class _HomeShellState extends State<HomeShell> {
               child: Text(tabs[index].label, key: ValueKey(index)),
             ),
             actions: [
+              IconButton(
+                tooltip: Strings.of('chat', lang),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ChatListScreen(
+                      lang: widget.lang,
+                      profile: widget.profile,
+                      membership: widget.membership,
+                    ),
+                  ),
+                ),
+                icon: ValueListenableBuilder<Set<String>>(
+                  valueListenable: ChatReadState.unreadThreadIds,
+                  builder: (context, unreadThreads, _) => Semantics(
+                    label: unreadThreads.isEmpty
+                        ? Strings.of('chat', lang)
+                        : Strings.of('chatUnread', lang),
+                    child: ChatUnreadBadge(
+                      show: unreadThreads.isNotEmpty,
+                      child: const Icon(Icons.chat_bubble_outline),
+                    ),
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: Strings.of('settings', lang),
                 onPressed: () => _openSettings(lang),

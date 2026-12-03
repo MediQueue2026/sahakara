@@ -57,8 +57,21 @@ Mobile devices register tokens in `UserDeviceToken` after the signed-in user
 profile is loaded. Token refreshes replace stale tokens, and the app removes
 the current device's tokens before signing out. The `AssignDailyTask` and
 `AddDailyTask` Data Connect triggers load the task's current assignee and send
-the notification only to that user's registered devices. Token values are
-never returned by client-accessible queries.
+the notification only to that user's registered devices. Notifications include
+the task title, household, due date, priority, and estimated duration when set,
+plus task ID metadata for app routing. Unregistered tokens are removed.
+`AddDailyTask` notifies only when the mutation includes an assignee;
+`AssignDailyTask` handles later assignments and reassignments. Cloud Function
+logs report trigger skips, missing tokens, send message IDs, and send or token
+cleanup errors. Token values are never returned by client-accessible queries.
+
+Chat threads are one-per-owner/maid pair and may be created only for an active
+accepted household relationship. Only the two participants can list a thread's
+messages or send to it. The app keeps a live Data Connect subscription open
+while a chat is visible and filters messages older than seven days; the
+`cleanupExpiredChatMessages` scheduled Function permanently deletes those rows
+daily. Deploy the Data Connect schema/connector and Cloud Functions to enable
+chat on a Firebase project.
 
 Adding a feature means adding an operation to `connector/` and then
 regenerating the SDK (see below).

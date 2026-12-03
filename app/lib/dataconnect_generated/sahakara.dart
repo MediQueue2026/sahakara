@@ -22,6 +22,12 @@ part 'remove_my_fcm_token.dart';
 
 part 'remove_invalid_fcm_token.dart';
 
+part 'delete_expired_chat_messages.dart';
+
+part 'create_chat_thread.dart';
+
+part 'send_chat_message.dart';
+
 part 'set_household_area.dart';
 
 part 'create_household.dart';
@@ -99,6 +105,14 @@ part 'delete_grocery_item.dart';
 part 'create_task_from_template.dart';
 
 part 'my_profile.dart';
+
+part 'my_chat_contacts.dart';
+
+part 'my_chat_threads.dart';
+
+part 'chat_thread_for_pair.dart';
+
+part 'chat_messages.dart';
 
 part 'task_notification_details.dart';
 
@@ -464,55 +478,55 @@ part 'active_task_templates.dart';
   
 
   enum MaidWorkArrangement {
-
+    
       full_time,
-
+    
       part_time,
-
+    
       live_in,
-
+    
       live_out,
-
+    
       day_basis,
-
+    
       night_duty,
-
+    
       hourly,
-
+    
   }
-
+  
   String maidWorkArrangementSerializer(EnumValue<MaidWorkArrangement> e) {
     return e.stringValue;
   }
   EnumValue<MaidWorkArrangement> maidWorkArrangementDeserializer(dynamic data) {
     switch (data) {
-
+      
       case 'full_time':
         return const Known(MaidWorkArrangement.full_time);
-
+      
       case 'part_time':
         return const Known(MaidWorkArrangement.part_time);
-
+      
       case 'live_in':
         return const Known(MaidWorkArrangement.live_in);
-
+      
       case 'live_out':
         return const Known(MaidWorkArrangement.live_out);
-
+      
       case 'day_basis':
         return const Known(MaidWorkArrangement.day_basis);
-
+      
       case 'night_duty':
         return const Known(MaidWorkArrangement.night_duty);
-
+      
       case 'hourly':
         return const Known(MaidWorkArrangement.hourly);
-
+      
       default:
         return Unknown(data);
     }
   }
-
+  
 
   enum MemberRole {
     
@@ -1003,6 +1017,21 @@ class SahakaraConnector {
   }
   
   
+  DeleteExpiredChatMessagesVariablesBuilder deleteExpiredChatMessages ({required Timestamp expiredBefore, }) {
+    return DeleteExpiredChatMessagesVariablesBuilder(dataConnect, expiredBefore: expiredBefore,);
+  }
+  
+  
+  CreateChatThreadVariablesBuilder createChatThread ({required String ownerId, required String maidId, }) {
+    return CreateChatThreadVariablesBuilder(dataConnect, ownerId: ownerId,maidId: maidId,);
+  }
+  
+  
+  SendChatMessageVariablesBuilder sendChatMessage ({required String threadId, required String body, }) {
+    return SendChatMessageVariablesBuilder(dataConnect, threadId: threadId,body: body,);
+  }
+  
+  
   SetHouseholdAreaVariablesBuilder setHouseholdArea ({required String householdId, }) {
     return SetHouseholdAreaVariablesBuilder(dataConnect, householdId: householdId,);
   }
@@ -1195,6 +1224,26 @@ class SahakaraConnector {
   
   MyProfileVariablesBuilder myProfile () {
     return MyProfileVariablesBuilder(dataConnect, );
+  }
+  
+  
+  MyChatContactsVariablesBuilder myChatContacts () {
+    return MyChatContactsVariablesBuilder(dataConnect, );
+  }
+  
+  
+  MyChatThreadsVariablesBuilder myChatThreads () {
+    return MyChatThreadsVariablesBuilder(dataConnect, );
+  }
+  
+  
+  ChatThreadForPairVariablesBuilder chatThreadForPair ({required String ownerId, required String maidId, }) {
+    return ChatThreadForPairVariablesBuilder(dataConnect, ownerId: ownerId,maidId: maidId,);
+  }
+  
+  
+  ChatMessagesVariablesBuilder chatMessages ({required String threadId, required Timestamp since, }) {
+    return ChatMessagesVariablesBuilder(dataConnect, threadId: threadId,since: since,);
   }
   
   

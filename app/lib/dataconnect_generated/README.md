@@ -62,6 +62,196 @@ ref.subscribe(...);
 ```
 
 
+### MyChatContacts
+#### Required Arguments
+```dart
+// No required arguments
+SahakaraConnector.instance.myChatContacts().execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<MyChatContactsData, void>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await SahakaraConnector.instance.myChatContacts();
+MyChatContactsData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+final ref = SahakaraConnector.instance.myChatContacts().ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
+### MyChatThreads
+#### Required Arguments
+```dart
+// No required arguments
+SahakaraConnector.instance.myChatThreads().execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<MyChatThreadsData, void>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await SahakaraConnector.instance.myChatThreads();
+MyChatThreadsData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+final ref = SahakaraConnector.instance.myChatThreads().ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
+### ChatThreadForPair
+#### Required Arguments
+```dart
+String ownerId = ...;
+String maidId = ...;
+SahakaraConnector.instance.chatThreadForPair(
+  ownerId: ownerId,
+  maidId: maidId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<ChatThreadForPairData, ChatThreadForPairVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await SahakaraConnector.instance.chatThreadForPair(
+  ownerId: ownerId,
+  maidId: maidId,
+);
+ChatThreadForPairData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String ownerId = ...;
+String maidId = ...;
+
+final ref = SahakaraConnector.instance.chatThreadForPair(
+  ownerId: ownerId,
+  maidId: maidId,
+).ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
+### ChatMessages
+#### Required Arguments
+```dart
+String threadId = ...;
+Timestamp since = ...;
+SahakaraConnector.instance.chatMessages(
+  threadId: threadId,
+  since: since,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `QueryResult<ChatMessagesData, ChatMessagesVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+/// Result of a query request. Created to hold extra variables in the future.
+class QueryResult<Data, Variables> extends OperationResult<Data, Variables> {
+  QueryResult(super.dataConnect, super.data, super.ref);
+}
+
+final result = await SahakaraConnector.instance.chatMessages(
+  threadId: threadId,
+  since: since,
+);
+ChatMessagesData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String threadId = ...;
+Timestamp since = ...;
+
+final ref = SahakaraConnector.instance.chatMessages(
+  threadId: threadId,
+  since: since,
+).ref();
+ref.execute();
+
+ref.subscribe(...);
+```
+
+
 ### TaskNotificationDetails
 #### Required Arguments
 ```dart
@@ -1678,6 +1868,142 @@ String token = ...;
 
 final ref = SahakaraConnector.instance.removeInvalidFcmToken(
   token: token,
+).ref();
+ref.execute();
+```
+
+
+### DeleteExpiredChatMessages
+#### Required Arguments
+```dart
+Timestamp expiredBefore = ...;
+SahakaraConnector.instance.deleteExpiredChatMessages(
+  expiredBefore: expiredBefore,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<DeleteExpiredChatMessagesData, DeleteExpiredChatMessagesVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await SahakaraConnector.instance.deleteExpiredChatMessages(
+  expiredBefore: expiredBefore,
+);
+DeleteExpiredChatMessagesData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+Timestamp expiredBefore = ...;
+
+final ref = SahakaraConnector.instance.deleteExpiredChatMessages(
+  expiredBefore: expiredBefore,
+).ref();
+ref.execute();
+```
+
+
+### CreateChatThread
+#### Required Arguments
+```dart
+String ownerId = ...;
+String maidId = ...;
+SahakaraConnector.instance.createChatThread(
+  ownerId: ownerId,
+  maidId: maidId,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<CreateChatThreadData, CreateChatThreadVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await SahakaraConnector.instance.createChatThread(
+  ownerId: ownerId,
+  maidId: maidId,
+);
+CreateChatThreadData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String ownerId = ...;
+String maidId = ...;
+
+final ref = SahakaraConnector.instance.createChatThread(
+  ownerId: ownerId,
+  maidId: maidId,
+).ref();
+ref.execute();
+```
+
+
+### SendChatMessage
+#### Required Arguments
+```dart
+String threadId = ...;
+String body = ...;
+SahakaraConnector.instance.sendChatMessage(
+  threadId: threadId,
+  body: body,
+).execute();
+```
+
+
+
+#### Return Type
+`execute()` returns a `OperationResult<SendChatMessageData, SendChatMessageVariables>`
+```dart
+/// Result of an Operation Request (query/mutation).
+class OperationResult<Data, Variables> {
+  OperationResult(this.dataConnect, this.data, this.ref);
+  Data data;
+  OperationRef<Data, Variables> ref;
+  FirebaseDataConnect dataConnect;
+}
+
+final result = await SahakaraConnector.instance.sendChatMessage(
+  threadId: threadId,
+  body: body,
+);
+SendChatMessageData data = result.data;
+final ref = result.ref;
+```
+
+#### Getting the Ref
+Each builder returns an `execute` function, which is a helper function that creates a `Ref` object, and executes the underlying operation.
+An example of how to use the `Ref` object is shown below:
+```dart
+String threadId = ...;
+String body = ...;
+
+final ref = SahakaraConnector.instance.sendChatMessage(
+  threadId: threadId,
+  body: body,
 ).ref();
 ref.execute();
 ```

@@ -358,6 +358,23 @@ type Message @table @index(fields: ["householdId", "at"]) {
   at: Timestamp! @default(expr: "request.time")
 }
 
+# A private 1-to-1 conversation between an owner and a maid.
+type ChatThread @table @unique(fields: ["owner", "maid"]) @index(fields: ["updatedAt"]) {
+  id: UUID! @default(expr: "uuidV4()")
+  owner: User!
+  maid: User!
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+# Messages are removed by the scheduled backend cleanup after seven days.
+type ChatMessage @table @index(fields: ["threadId", "createdAt"]) {
+  id: UUID! @default(expr: "uuidV4()")
+  thread: ChatThread!
+  sender: User!
+  body: String!
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
 type ShoppingItem @table {
   id: UUID! @default(expr: "uuidV4()")
   household: Household!

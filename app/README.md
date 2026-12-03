@@ -98,5 +98,10 @@ task started / done / need help / can't do (with a reason) — the owner sees
 the status on their view. Attendance now supports check-in/out, half days,
 leave requests and overtime logging. Payroll supports salary payment dates,
 in-app reminders the day before, and advance requests with owner review.
-Recurring tasks, photo proof, rewards, offline sync, and push notifications
-remain planned.
+Photo proof, rewards, and offline sync remain planned. FCM requests notification
+permission on app startup, shows foreground messages in an in-app banner, and
+routes task-assignment notification taps to the task tab. Background task
+notifications are sent by the Data Connect Cloud Functions described in
+[`../dataconnect/README.md`](../dataconnect/README.md).
+The top-right chat button opens private owner–maid conversations; messages
+update live and are removed after seven days.

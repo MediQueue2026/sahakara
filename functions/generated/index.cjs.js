@@ -236,6 +236,27 @@ function removeInvalidFcmToken(dcOrVarsOrOptions, varsOrOptions, options) {
 }
 exports.removeInvalidFcmToken = removeInvalidFcmToken;
 
+function deleteExpiredChatMessages(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeMutation('DeleteExpiredChatMessages', inputVars, inputOpts);
+}
+exports.deleteExpiredChatMessages = deleteExpiredChatMessages;
+
+function createChatThread(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeMutation('CreateChatThread', inputVars, inputOpts);
+}
+exports.createChatThread = createChatThread;
+
+function sendChatMessage(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeMutation('SendChatMessage', inputVars, inputOpts);
+}
+exports.sendChatMessage = sendChatMessage;
+
 function setHouseholdArea(dcOrVarsOrOptions, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
   dcInstance.useGen(true);
@@ -508,6 +529,34 @@ function myProfile(dcOrOptions, options) {
   return dcInstance.executeQuery('MyProfile', undefined, inputOpts);
 }
 exports.myProfile = myProfile;
+
+function myChatContacts(dcOrOptions, options) {
+  const { dc: dcInstance, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrOptions, options, undefined);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('MyChatContacts', undefined, inputOpts);
+}
+exports.myChatContacts = myChatContacts;
+
+function myChatThreads(dcOrOptions, options) {
+  const { dc: dcInstance, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrOptions, options, undefined);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('MyChatThreads', undefined, inputOpts);
+}
+exports.myChatThreads = myChatThreads;
+
+function chatThreadForPair(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('ChatThreadForPair', inputVars, inputOpts);
+}
+exports.chatThreadForPair = chatThreadForPair;
+
+function chatMessages(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('ChatMessages', inputVars, inputOpts);
+}
+exports.chatMessages = chatMessages;
 
 function taskNotificationDetails(dcOrVarsOrOptions, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
