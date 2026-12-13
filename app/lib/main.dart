@@ -8,6 +8,7 @@ import 'core/env.dart';
 import 'core/fcm_service.dart';
 import 'core/firebase_client.dart';
 import 'core/remember_me.dart';
+import 'core/app_route_observer.dart';
 import 'core/theme.dart';
 import 'features/admin/admin_app.dart';
 import 'firebase_options.dart';
@@ -97,6 +98,7 @@ class _RootAppState extends State<RootApp> {
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       scaffoldMessengerKey: FcmService.scaffoldMessengerKey,
+      navigatorObservers: [appRouteObserver],
       home: kIsWeb ? const AdminApp() : const MobileApp(),
     );
   }

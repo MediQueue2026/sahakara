@@ -7,6 +7,7 @@ import 'core/app_data.dart';
 import 'core/app_language.dart';
 import 'core/fcm_service.dart';
 import 'core/firebase_client.dart';
+import 'core/network_errors.dart';
 import 'core/strings.dart';
 import 'core/transitions.dart';
 import 'dataconnect_generated/sahakara.dart' show AccountType;
@@ -172,6 +173,10 @@ class _AuthedRouterState extends State<_AuthedRouter> {
         _future = _bootstrap();
       });
 
+  void _retryBootstrap() => setState(() {
+        _future = _bootstrap();
+      });
+
   void _onHouseholdAccepted(String memberId) {
     _preferredMembershipId = memberId;
     refresh();
@@ -198,9 +203,51 @@ class _AuthedRouterState extends State<_AuthedRouter> {
       );
     }
     if (snapshot.hasError) {
-      return Scaffold(
-        body: Center(
-          child: Text('Something went wrong: ${snapshot.error}'),
+      final errorKey = isNetworkError(snapshot.error!)
+          ? 'bootstrapNetworkError'
+          : 'bootstrapAccountError';
+      return ValueListenableBuilder<AppLanguage>(
+        valueListenable: widget.lang,
+        builder: (context, lang, _) => Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(
+                        errorKey == 'bootstrapNetworkError'
+                            ? Icons.wifi_off
+                            : Icons.account_circle_outlined,
+                        size: 44,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        Strings.of(errorKey, lang),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        onPressed: _retryBootstrap,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(Strings.of('retry', lang)),
+                      ),
+                      TextButton(
+                        onPressed: FcmService.signOut,
+                        child: Text(Strings.of('signOut', lang)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       );
     }

@@ -86,19 +86,11 @@ class AppData {
           ),
         );
     yield initial.data.chatThreads;
-    yield* _withRefresh(
-      query
-          .ref()
-          .subscribe()
-          .where((result) => result.source == DataSource.server)
-          .map((result) => result.data.chatThreads),
-      () async => (await query.ref().execute(
-                fetchPolicy: QueryFetchPolicy.serverOnly,
-              ))
-          .data
-          .chatThreads,
-      const Duration(seconds: 6),
-    );
+    yield* query
+        .ref()
+        .subscribe()
+        .where((result) => result.source == DataSource.server)
+        .map((result) => result.data.chatThreads);
   }
 
   static Stream<List<ChatContact>> watchMyChatContacts() async* {
@@ -133,19 +125,11 @@ class AppData {
           ),
         );
     yield initial.data.chatMessages;
-    yield* _withRefresh(
-          query
-              .ref()
-              .subscribe()
-              .where((result) => result.source == DataSource.server)
-              .map((result) => result.data.chatMessages),
-      () async => (await query.ref().execute(
-                fetchPolicy: QueryFetchPolicy.serverOnly,
-              ))
-          .data
-          .chatMessages,
-      const Duration(seconds: 3),
-    );
+    yield* query
+        .ref()
+        .subscribe()
+        .where((result) => result.source == DataSource.server)
+        .map((result) => result.data.chatMessages);
   }
 
   static Future<List<ChatMessageRow>> fetchChatMessages(
@@ -168,45 +152,6 @@ class AppData {
           ),
         );
     return result.data.chatMessages;
-  }
-
-  static Stream<T> _withRefresh<T>(
-    Stream<T> updates,
-    Future<T> Function() refresh,
-    Duration interval,
-  ) {
-    late final StreamController<T> controller;
-    StreamSubscription<T>? subscription;
-    Timer? timer;
-    var refreshing = false;
-
-    controller = StreamController<T>(
-      onListen: () {
-        subscription = updates.listen(
-          controller.add,
-          onError: controller.addError,
-        );
-        timer = Timer.periodic(interval, (_) async {
-          if (refreshing || controller.isClosed) return;
-          refreshing = true;
-          try {
-            final result =
-                await refresh().timeout(const Duration(seconds: 15));
-            if (!controller.isClosed) controller.add(result);
-          } catch (error, stackTrace) {
-            if (!controller.isClosed) controller.addError(error, stackTrace);
-          } finally {
-            refreshing = false;
-          }
-        });
-      },
-      onCancel: () async {
-        timer?.cancel();
-        await subscription?.cancel();
-      },
-    );
-
-    return controller.stream;
   }
 
   static Future<String> getOrCreateChatThread({

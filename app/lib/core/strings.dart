@@ -685,6 +685,12 @@ class Strings {
       AppLanguage.si: 'ගිවිසුම පූරණය කළ නොහැකි විය.',
       AppLanguage.ta: 'ஒப்பந்தத்தை ஏற்ற முடியவில்லை.',
     },
+    'contractSaveFailed': {
+      AppLanguage.en: 'Could not save the contract. Please try again.',
+      AppLanguage.si: 'ගිවිසුම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+      AppLanguage.ta:
+          'ஒப்பந்தத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    },
     'refresh': {
       AppLanguage.en: 'Refresh',
       AppLanguage.si: 'නැවත පූරණය කරන්න',
@@ -694,6 +700,35 @@ class Strings {
       AppLanguage.en: 'Try again',
       AppLanguage.si: 'නැවත උත්සාහ කරන්න',
       AppLanguage.ta: 'மீண்டும் முயற்சி செய்',
+    },
+    'bootstrapNetworkError': {
+      AppLanguage.en:
+          'We could not connect to Sahakara. Check your internet connection and try again.',
+      AppLanguage.si:
+          'සහකාර වෙත සම්බන්ධ විය නොහැකි විය. ඔබගේ අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      AppLanguage.ta:
+          'சஹகாரவுடன் இணைக்க முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+    },
+    'noInternet': {
+      AppLanguage.en: 'No internet connection',
+      AppLanguage.si: 'අන්තර්ජාල සම්බන්ධතාවයක් නැත',
+      AppLanguage.ta: 'இணைய இணைப்பு இல்லை',
+    },
+    'noInternetMessage': {
+      AppLanguage.en:
+          'Check your connection, then try again. Your saved information will stay here.',
+      AppLanguage.si:
+          'ඔබගේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. ඔබගේ සුරැකි තොරතුරු මෙහි පවතිනු ඇත.',
+      AppLanguage.ta:
+          'உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். சேமித்த தகவல்கள் இங்கேயே இருக்கும்.',
+    },
+    'bootstrapAccountError': {
+      AppLanguage.en:
+          'We could not load your account. Try again, or sign out and sign in again if the problem continues.',
+      AppLanguage.si:
+          'ඔබගේ ගිණුම පූරණය කළ නොහැකි විය. නැවත උත්සාහ කරන්න. ගැටලුව දිගටම පවතී නම් පිටවී නැවත ඇතුළු වන්න.',
+      AppLanguage.ta:
+          'உங்கள் கணக்கை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும். சிக்கல் தொடர்ந்தால் வெளியேறி மீண்டும் உள்நுழையவும்.',
     },
     'signOut': {
       AppLanguage.en: 'Sign out',
