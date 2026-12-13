@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_data.dart';
 import '../../core/app_language.dart';
+import '../../core/app_route_observer.dart';
 import '../../core/chat_read_state.dart';
 import '../../core/fcm_service.dart';
 import '../../core/glass.dart';
@@ -51,14 +52,43 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with RouteAware {
   int _index = 0;
   StreamSubscription<List<ChatThreadRow>>? _chatThreadsSubscription;
+  ModalRoute<dynamic>? _observedRoute;
 
   @override
   void initState() {
     super.initState();
     FcmService.setTaskNavigationHandler(_openTasksTab);
+    if (widget.openProfileOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openSettings(widget.lang.value, welcome: true);
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _observedRoute) return;
+    if (_observedRoute != null) appRouteObserver.unsubscribe(this);
+    _observedRoute = route;
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPush() => _startChatUnreadWatch();
+
+  @override
+  void didPushNext() => _stopChatUnreadWatch();
+
+  @override
+  void didPopNext() => _startChatUnreadWatch();
+
+  void _startChatUnreadWatch() {
+    if (_chatThreadsSubscription != null) return;
     _chatThreadsSubscription = AppData.watchMyChatThreads().listen(
       (threads) {
         ChatReadState.refresh(
@@ -72,17 +102,19 @@ class _HomeShellState extends State<HomeShell> {
         debugPrint('Could not watch chat unread state: $error');
       },
     );
-    if (widget.openProfileOnStart) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openSettings(widget.lang.value, welcome: true);
-      });
-    }
+  }
+
+  void _stopChatUnreadWatch() {
+    final subscription = _chatThreadsSubscription;
+    _chatThreadsSubscription = null;
+    if (subscription != null) unawaited(subscription.cancel());
   }
 
   @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     FcmService.setTaskNavigationHandler(null);
-    _chatThreadsSubscription?.cancel();
+    _stopChatUnreadWatch();
     super.dispose();
   }
 

@@ -5,6 +5,7 @@ import '../../core/app_language.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../core/glass.dart';
+import '../../core/network_errors.dart';
 import '../onboarding/waiting_for_household_screen.dart';
 
 const payTypes = ['monthly', 'daily', 'hourly', 'per_visit'];
@@ -45,6 +46,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+  bool _loadNetworkError = false;
 
   String _payType = payTypes.first;
   int? _durationMonths;
@@ -79,6 +81,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _loadNetworkError = false;
     });
     try {
       final contract = await AppData.fetchCurrentContract(widget.memberId);
@@ -113,7 +116,11 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error.toString();
+        _loadNetworkError = isNetworkError(error);
+        _error = Strings.of(
+          _loadNetworkError ? 'noInternetMessage' : 'contractLoadFailed',
+          widget.lang.value,
+        );
         _loading = false;
       });
     }
@@ -140,6 +147,7 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _loadNetworkError = false;
     });
     try {
       await AppData.saveContract(
@@ -157,8 +165,16 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
         await showSuccessDialog(
             context, Strings.of('contractSaved', lang), lang);
       }
-    } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadNetworkError = isNetworkError(error);
+          _error = Strings.of(
+            _loadNetworkError ? 'noInternetMessage' : 'contractSaveFailed',
+            lang,
+          );
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -190,22 +206,70 @@ class _ContractDetailScreenState extends State<ContractDetailScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: clearOfGlassBar(context, const EdgeInsets.all(16)),
                     child: _error != null
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                Strings.of('contractLoadFailed', lang),
-                                style: const TextStyle(color: brandMaroon),
+                        ? Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 420),
+                              child: Card(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .errorContainer,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        _loadNetworkError
+                                            ? Icons.wifi_off_rounded
+                                            : Icons.cloud_off_outlined,
+                                        size: 36,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onErrorContainer,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        Strings.of(
+                                          _loadNetworkError
+                                              ? 'noInternet'
+                                              : 'contractLoadFailed',
+                                          lang,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onErrorContainer,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        _error!,
+                                        textAlign: TextAlign.center,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onErrorContainer,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      FilledButton.icon(
+                                        onPressed: _load,
+                                        icon: const Icon(Icons.refresh),
+                                        label: Text(Strings.of('retry', lang)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 8),
-                              SelectableText(_error!),
-                              const SizedBox(height: 16),
-                              OutlinedButton.icon(
-                                onPressed: _load,
-                                icon: const Icon(Icons.refresh),
-                                label: Text(Strings.of('retry', lang)),
-                              ),
-                            ],
+                            ),
                           )
                         : widget.editable
                             ? _buildForm(lang)

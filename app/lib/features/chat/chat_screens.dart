@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_data.dart';
 import '../../core/app_language.dart';
+import '../../core/app_route_observer.dart';
 import '../../core/chat_read_state.dart';
 import '../../core/strings.dart';
 import '../../dataconnect_generated/sahakara.dart'
@@ -28,15 +29,48 @@ class ChatListScreen extends StatefulWidget {
   State<ChatListScreen> createState() => _ChatListScreenState();
 }
 
-class _ChatListScreenState extends State<ChatListScreen> {
+class _ChatListScreenState extends State<ChatListScreen> with RouteAware {
   late Stream<List<ChatThreadRow>> _threads;
   late Stream<List<ChatContact>> _contacts;
+  ModalRoute<dynamic>? _observedRoute;
+  bool _active = true;
   String? _openingContactId;
 
   @override
   void initState() {
     super.initState();
     _loadStreams();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _observedRoute) return;
+    if (_observedRoute != null) appRouteObserver.unsubscribe(this);
+    _observedRoute = route;
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() => _pauseStreams();
+
+  @override
+  void didPopNext() => _resumeStreams();
+
+  void _pauseStreams() {
+    if (!_active) return;
+    _active = false;
+    setState(() {
+      _threads = const Stream<List<ChatThreadRow>>.empty();
+      _contacts = const Stream<List<ChatContact>>.empty();
+    });
+  }
+
+  void _resumeStreams() {
+    if (_active) return;
+    _active = true;
+    setState(_loadStreams);
   }
 
   void _loadStreams() {
@@ -46,6 +80,12 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   void _retry() {
     setState(_loadStreams);
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    super.dispose();
   }
 
   Future<void> _openContact(String userId, String name) async {
@@ -160,13 +200,21 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       ValueListenableBuilder<Set<String>>(
                         valueListenable: ChatReadState.unreadThreadIds,
                         builder: (context, unreadThreads, _) {
-                          final latest =
-                              thread.chatMessages_on_thread.firstOrNull;
+                          final previewCutoff = DateTime.now()
+                              .toUtc()
+                              .subtract(const Duration(days: 7));
+                          final latest = thread.chatMessages_on_thread
+                              .where(
+                                (message) => message.createdAt
+                                    .toDateTime()
+                                    .isAfter(previewCutoff),
+                              )
+                              .firstOrNull;
                           final peerName = thread.owner.id == widget.profile.id
                               ? thread.maid.name
                               : thread.owner.name;
                           final preview = latest == null
-                              ? Strings.of('messageHint', lang)
+                              ? null
                               : latest.sender.id == widget.profile.id
                                   ? 'You: ${latest.body}'
                                   : latest.body;
@@ -178,29 +226,31 @@ class _ChatListScreenState extends State<ChatListScreen> {
                               ),
                             ),
                             title: Text(peerName),
-                            subtitle: Text(
-                              preview,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            subtitle: preview == null
+                                ? null
+                                : Text(
+                                    preview,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  _formatTime(
-                                    latest?.createdAt ?? thread.updatedAt,
+                                if (latest != null) ...[
+                                  Text(
+                                    _formatTime(latest.createdAt),
+                                    style: TextStyle(
+                                      color: unreadThreads.contains(thread.id)
+                                          ? Theme.of(context).colorScheme.error
+                                          : null,
+                                      fontWeight:
+                                          unreadThreads.contains(thread.id)
+                                              ? FontWeight.w700
+                                              : null,
+                                    ),
                                   ),
-                                  style: TextStyle(
-                                    color: unreadThreads.contains(thread.id)
-                                        ? Theme.of(context).colorScheme.error
-                                        : null,
-                                    fontWeight:
-                                        unreadThreads.contains(thread.id)
-                                            ? FontWeight.w700
-                                            : null,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
+                                  const SizedBox(width: 8),
+                                ],
                                 Icon(
                                   Icons.chevron_right,
                                   color: unreadThreads.contains(thread.id)
@@ -267,11 +317,12 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends State<ChatScreen> with RouteAware {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   StreamSubscription<List<ChatMessageRow>>? _messageSubscription;
   Timer? _expiryTimer;
+  ModalRoute<dynamic>? _observedRoute;
   List<ChatMessageRow> _messages = [];
   List<ChatMessageRow> _allMessages = [];
   final List<ChatMessageRow> _optimisticMessages = [];
@@ -281,17 +332,42 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _sending = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _observedRoute) return;
+    if (_observedRoute != null) appRouteObserver.unsubscribe(this);
+    _observedRoute = route;
+    if (route != null) appRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPush() => _subscribeToMessages();
+
+  @override
+  void didPushNext() {
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+    _stopMessageSubscription();
+  }
+
+  @override
+  void didPopNext() {
+    _applyMessageWindow();
     _subscribeToMessages();
   }
 
+  void _stopMessageSubscription() {
+    final subscription = _messageSubscription;
+    _messageSubscription = null;
+    if (subscription != null) unawaited(subscription.cancel());
+  }
+
   void _subscribeToMessages() {
-    unawaited(_messageSubscription?.cancel());
+    _stopMessageSubscription();
     setState(() {
       _loadError = null;
-      _messages = [];
-      _loadingMessages = true;
+      _loadingMessages = _allMessages.isEmpty && _optimisticMessages.isEmpty;
     });
     _messageSubscription = AppData.watchChatMessages(widget.threadId).listen(
       _onMessages,
@@ -333,7 +409,12 @@ class _ChatScreenState extends State<ChatScreen> {
           messages[index].body == _allMessages[index].body &&
           messages[index].createdAt == _allMessages[index].createdAt;
     }
-    if (unchanged && pendingCount == _optimisticMessages.length) return;
+    if (unchanged &&
+        pendingCount == _optimisticMessages.length &&
+        !_loadingMessages &&
+        _loadError == null) {
+      return;
+    }
 
     _allMessages = messages;
     _applyMessageWindow();
@@ -443,8 +524,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     _expiryTimer?.cancel();
-    unawaited(_messageSubscription?.cancel());
+    _stopMessageSubscription();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
