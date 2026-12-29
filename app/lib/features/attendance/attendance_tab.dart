@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../../core/legacy_material.dart';
 import '../../core/app_data.dart';
 import '../../core/auto_refresh.dart';
 import '../../core/app_language.dart';
@@ -640,7 +641,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
             if (_isOwner && _selectedMemberId != null) _buildMonthSummary(l),
             Card(
               clipBehavior: Clip.antiAlias,
-              child: TableCalendar(
+              child: LegacyMaterial(child: TableCalendar(
                 firstDay: DateTime.now().subtract(const Duration(days: 365)),
                 lastDay: DateTime.now().add(const Duration(days: 365)),
                 focusedDay: _focusedDay,
@@ -684,7 +685,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
                     );
                   },
                 ),
-              ),
+              )),
             ),
             const SizedBox(height: 16),
             if (_isOwner && !_loading && _selectedDay != null)

@@ -1,7 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Whether to draw iOS-style frosted glass. Only on iOS, to match the
 /// platform's own look; Android and web keep the solid surfaces.
