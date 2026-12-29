@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_data_connect/firebase_data_connect.dart'
     show Timestamp;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_data.dart';
 import '../../core/app_language.dart';
